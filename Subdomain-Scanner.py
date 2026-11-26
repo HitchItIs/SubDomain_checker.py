@@ -32,7 +32,7 @@ def dns_check(domain):
 def wildcard_check(base_domain):
     random_sub = ''.join(random.choices(string.ascii_lowercase, k=12))
     test_domain = f"{random_sub}.{base_domain}"
-    result = dns_check(test_domain)  # ← nutzt deine bestehende Funktion!
+    result = dns_check(test_domain) 
     if result:
         print(f"[!] Wildcard DNS detected on {base_domain} → results may be unreliable")
         return True
