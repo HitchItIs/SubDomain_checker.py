@@ -1,57 +1,52 @@
-# SUB-RECON 
-**Targeted Attack Surface Mapping & DNS Enumeration**
+# SUB-RECON
 
-## I. Architecture & Philosophy
-Built on a **decoupled functional approach**. By isolating data ingestion from the resolution logic, the tool ensures reliability and provides a foundation for future asynchronous scaling (AsyncIO).
+A small Python command-line tool for checking candidate subdomains against a base domain using DNS resolution.
 
-Roadmap & Future Development
-----
-1. Stability & Bugfixing (Highest Priority)
-] Logic Refactoring: Change dns_check to return None instead of error strings to prevent false-positive "Found" results.
+It is designed as a learning project around wordlist processing, URL/hostname parsing, exception handling, and basic DNS reconnaissance.
 
-[x] Robust Error Handling: Implement a custom Exception-System instead of simple print statements in the data ingestion layer.
+## Features
 
-[ ] Input Sanitization: Add more rigorous checks for malformed wordlists and edge-case URLs.
+- Reads candidate subdomain labels from a wordlist.
+- Accepts a domain name or URL as the target.
+- Resolves candidate hostnames with Python's `socket.gethostbyname()`.
+- Performs a basic wildcard-DNS check using a random subdomain and prints a warning when a response is detected.
+- Prints hostnames that resolve and their IPv4 addresses.
 
-2. Architecture & Clean Code
-[ ] Type Hinting: Add Python Type Hints to all functions to improve maintainability and IDE support.
+## Requirements
 
-[ ] Decoupling: Separate the Core Logic (DNS resolution) from the CLI/Interface (Argparse/Print) to make the engine reusable as a library.
+- Python 3.9 or newer
+- No third-party Python packages; the tool uses the standard library.
 
-[ ] Logging: Replace standard print calls with the Python logging module for better debugging and audit trails.
+## Usage
 
-3. Security Features (Recon Intelligence)
-[ ] Wildcard Detection: Implement a pre-scan check to identify "catch-all" DNS records, preventing thousands of false-positive results.
+Run the script from the repository directory:
 
-[x] Custom Timeouts: Add an option to set socket timeouts to prevent the scanner from hanging on unresponsive DNS servers.
-
-[ ] Multi-DNS Support: Allow the user to specify custom DNS resolvers (e.g., 8.8.8.8) to bypass local DNS caching.
-
-4. Performance & Scaling
-[ ] Concurrency: Migration from synchronous execution to Threading or AsyncIO for high-speed scanning.
-
-[ ] Export Engine: Add support for structured data export in JSON and CSV formats for integration into security pipelines.
-
-## II. Core Features
-* **Input Normalization:** Extraction and sanitization of FQDNs from raw datasets.
-* **Resilient DNS Resolution:** Socket-based lookups with granular exception handling to manage network-level timeouts.
-* **Wildcard Mitigation:** Pre-scan detection of catch-all records to minimize false positives.
-
-## III. Installation & Quick Start
 ```bash
-git clone [https://github.com/HitchItIs/Subdomain-Scanner](https://github.com/HitchItIs/Subdomain-Scanner)
-cd Subdomain-Scanner
-python subrecon.py --domain example.com
+python Subdomain-Scanner.py --target example.com
+```
 
-##  Legal Disclaimer & Operational Safety
-----------
-**For Educational and Authorized Testing Purposes Only.**
+Use a custom wordlist:
 
-The use of this tool for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state, and federal laws. 
+```bash
+python Subdomain-Scanner.py --target example.com --wordlist names.txt
+```
 
-**Safe Use Guidelines:**
-* **Test Environments:** This tool is architected strictly for authorized security auditing and educational research in controlled environments.
-* **Rate Limiting:** Users should be aware that aggressive DNS enumeration can be interpreted as a Denial of Service (DoS) attempt or unauthorized scanning by ISP/Network security systems.
-* **No Liability:** The developer assumes no liability and is not responsible for any misuse or damage caused by this program.
+The default wordlist is `names.txt`.
 
-**"Think before you scan."**
+## How it works
+
+For each non-empty line in the wordlist, the tool builds a hostname in the form `candidate.example.com` and asks the system resolver to look it up. Results that resolve are printed to the terminal.
+
+The wildcard check sends one additional DNS lookup for a randomly generated label. It is a basic warning mechanism, not a complete wildcard-detection system.
+
+## Current limitations
+
+- DNS lookups are synchronous.
+- Resolution uses the system resolver and `gethostbyname()`, which returns IPv4 addresses.
+- There is no request-rate control, structured output, or comprehensive target validation yet.
+- A failed DNS lookup is treated as no result; it does not distinguish every possible DNS failure.
+- Wildcard detection can produce false positives or false negatives.
+
+## Responsible use
+
+Use this tool only for domains you own or have explicit permission to assess. DNS enumeration can generate traffic and may be subject to an organisation's security policies and applicable law.
